@@ -36,7 +36,7 @@ class BackupManager {
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
         val backupRoot = File(fManagerDir, "mod_backups_$profileName")
         val target = File(backupRoot, stamp)
-        deleteBackup(backupRoot)
+
         backupRoot.mkdirs()
         // make sure the user has enough disk space
         if (backupRoot.usableSpace < needed) {
@@ -46,6 +46,7 @@ class BackupManager {
             // do the backups
             try {
                 modsDir.copyRecursively(target)
+                deleteBackup(backupRoot)
                 return true
             // if it fails, delete the copied mods to prevent a partial backup
             } catch (e: Exception) {
