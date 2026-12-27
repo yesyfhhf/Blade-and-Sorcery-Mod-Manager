@@ -1,3 +1,8 @@
+/**
+ *
+ * @author yesyfhhf
+ */
+
 package dev.yesyfhhf.basmodmanager.Services
 
 import dev.yesyfhhf.basmodmanager.BASModManager.fDirectoryFile

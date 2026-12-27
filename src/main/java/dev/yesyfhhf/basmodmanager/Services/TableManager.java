@@ -1,6 +1,6 @@
 /**
  *
- * @author lemondev
+ * @author yesyfhhf
  */
 
 /*
@@ -32,7 +32,7 @@ public class TableManager {
 
             // iterate over them and add to the list
             for (int i = 0; i < pathList.size(); i++) {
-                // remove the .basenabled extension so it doesn't show up in your list
+                // remove the extension so it doesn't show up in your list
                 if (!pathList.get(i).getFileName().toString().endsWith(".basdisabled")) {
                     model.addRow(new Object[] { false, pathList.get(i).getFileName().toString() });
                 } else {
@@ -46,4 +46,5 @@ public class TableManager {
             }
         }
     }
+   
 }

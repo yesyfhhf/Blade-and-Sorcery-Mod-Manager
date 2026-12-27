@@ -10,12 +10,15 @@
 package dev.yesyfhhf.basmodmanager;
 
 import com.formdev.flatlaf.intellijthemes.FlatArcDarkOrangeIJTheme;
-import dev.yesyfhhf.basmodmanager.Objects.Mod;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import dev.yesyfhhf.basmodmanager.Services.DirManager;
+import dev.yesyfhhf.basmodmanager.Services.ModManager;
+import dev.yesyfhhf.basmodmanager.Services.TableManager;
 import java.lang.System.Logger;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class BASModManager extends javax.swing.JFrame {
     
@@ -384,7 +387,7 @@ public class BASModManager extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void tDirTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tDirTextFieldActionPerformed
-        // TODO add your handling code here:
+        // accidentally created this method in netbeans, feel free to ignore or delete
     }//GEN-LAST:event_tDirTextFieldActionPerformed
 
     // Save menu pressed thingy
@@ -401,8 +404,20 @@ public class BASModManager extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_mSaveMenuActionPerformed
 
+    // when apply button is pressed
     private void bApplyButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bApplyButtonActionPerformed
-        // TODO add your handling code here:
+        String path = tDirTextField.getText();
+        ModManager modmanager = new ModManager();
+        if (path.isBlank() || !Files.isDirectory(Paths.get(path))) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            try {
+                modmanager.applyChanges(path);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }//GEN-LAST:event_bApplyButtonActionPerformed
 
     public static void main(String args[]) {
