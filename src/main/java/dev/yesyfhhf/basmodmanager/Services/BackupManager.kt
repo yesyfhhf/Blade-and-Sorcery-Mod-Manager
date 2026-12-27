@@ -22,6 +22,7 @@ class BackupManager {
     // amount of backups to keep, change this value if you want more than one
     // you may have to modify other code to allow yourself to be able to load more than one backup
     private val backupMax = 1
+    private val backupRoot get() = File(fManagerDir, "mod_backups_$profileName")
 
     // the @Throws annotation is mostly redundant, but it's simply here for my own sanity
     @Throws(IOException::class)
@@ -34,7 +35,6 @@ class BackupManager {
 
         val needed = modsDir.walk().filter { it.isFile }.sumOf { it.length() }
         val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
-        val backupRoot = File(fManagerDir, "mod_backups_$profileName")
         val target = File(backupRoot, stamp)
 
         backupRoot.mkdirs()
@@ -47,6 +47,7 @@ class BackupManager {
             try {
                 modsDir.copyRecursively(target)
                 deleteBackup(backupRoot)
+                println("Backup created successfully!")
                 return true
             // if it fails, delete the copied mods to prevent a partial backup
             } catch (e: Exception) {
@@ -65,12 +66,55 @@ class BackupManager {
         if (!modsDir.isDirectory) {
             return false
         }
-        val backupRoot = File(fManagerDir, "mod_backups_$profileName")
         val backups = backupRoot.listFiles()
             ?.filter { it.isDirectory }
             ?.sortedBy { it.name }
             ?: emptyList()
         backups.dropLast(backupMax).forEach { it.deleteRecursively() }
         return true
+    }
+
+    // same situation for this @Throws
+    @Throws(IOException::class)
+
+    // load the backup for the current profile
+    fun loadBackup(modsDir: File): Boolean {
+        if (!modsDir.isDirectory) {
+            return false
+        }
+
+        // get the backup file
+        val backup = backupRoot.listFiles()
+            ?.filter { it.isDirectory }
+            ?.maxByOrNull { it.name }
+
+        val needed: Long = backup?.walk()?.filter { it.isFile }?.sumOf { it.length() } ?: return false
+
+        // SAFETY MEASURE: ensure that there is enough space to copy
+        if (modsDir.usableSpace < needed) {
+            return false
+        }
+        else {
+            // SAFETY MEASURE: in case of an error while transferring so the user can retry
+            try {
+                // ensure that it actually can delete the original mods
+                if (!modsDir.deleteRecursively()) return false
+
+                modsDir.deleteRecursively()
+                backup.copyRecursively(modsDir)
+                println("LOAD SUCCESSFUL")
+                try {
+                    val table = TableManager()
+                    table.AddMods(modsDir.toString())
+                } catch (e: IOException) {
+                    println("RELOAD FAILED $e")
+                }
+                return true
+            } catch (e: Exception) {
+                println("LOAD FAILED $e")
+                return false
+            }
+
+        }
     }
 }

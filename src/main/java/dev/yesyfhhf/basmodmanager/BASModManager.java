@@ -56,6 +56,7 @@ public class BASModManager extends javax.swing.JFrame {
         backupMenu = new javax.swing.JMenu();
         mCreateBackup = new javax.swing.JMenuItem();
         mDeleteBackup = new javax.swing.JMenuItem();
+        mLoadBackup = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -390,6 +391,10 @@ public class BASModManager extends javax.swing.JFrame {
         mDeleteBackup.addActionListener(this::mDeleteBackupActionPerformed);
         backupMenu.add(mDeleteBackup);
 
+        mLoadBackup.setText("Load Backup");
+        mLoadBackup.addActionListener(this::mLoadBackupActionPerformed);
+        backupMenu.add(mLoadBackup);
+
         jMenuBar1.add(backupMenu);
 
         setJMenuBar(jMenuBar1);
@@ -407,6 +412,21 @@ public class BASModManager extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void mLoadBackupActionPerformed(java.awt.event.ActionEvent evt) {
+        File path = new File(tDirTextField.getText());
+        BackupManager backupManager = new BackupManager();
+        if (path.toString().isBlank() || !path.exists()) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            try {
+                backupManager.loadBackup(path);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
 
     private void mDeleteBackupActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
@@ -506,6 +526,7 @@ public class BASModManager extends javax.swing.JFrame {
     private javax.swing.JMenuItem mApplyChanges;
     private javax.swing.JMenuItem mCreateBackup;
     private javax.swing.JMenuItem mDeleteBackup;
+    private javax.swing.JMenuItem mLoadBackup;
     private javax.swing.JMenuItem mSaveMenu;
     public static javax.swing.JTextField tDirTextField;
     public static javax.swing.JTable tModsList;
