@@ -3,6 +3,12 @@
  * @author yesyfhhf
  */
 
+/*
+
+class to manage the directory
+
+ */
+
 package dev.yesyfhhf.basmodmanager.Services
 
 import dev.yesyfhhf.basmodmanager.BASModManager.fDirectoryFile
