@@ -28,6 +28,8 @@ public class BASModManager extends javax.swing.JFrame {
         
     public static File fManagerDir = new File(sHome, "BASModManager");
     public static File fDirectoryFile = new File(fManagerDir, "BASModDir.txt");
+    
+    public static String profileName = "default";
 
     public BASModManager() {
         initComponents();
@@ -47,6 +49,7 @@ public class BASModManager extends javax.swing.JFrame {
         jMenuBar1 = new javax.swing.JMenuBar();
         fileMenu = new javax.swing.JMenu();
         mSaveMenu = new javax.swing.JMenuItem();
+        mApplyChanges = new javax.swing.JMenuItem();
         editMenu = new javax.swing.JMenu();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -365,6 +368,11 @@ public class BASModManager extends javax.swing.JFrame {
         mSaveMenu.addActionListener(this::mSaveMenuActionPerformed);
         fileMenu.add(mSaveMenu);
 
+        mApplyChanges.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        mApplyChanges.setText("Apply Changes");
+        mApplyChanges.addActionListener(this::mApplyChangesActionPerformed);
+        fileMenu.add(mApplyChanges);
+
         jMenuBar1.add(fileMenu);
 
         editMenu.setText("Edit");
@@ -420,6 +428,21 @@ public class BASModManager extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_bApplyButtonActionPerformed
 
+    private void mApplyChangesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mApplyChangesActionPerformed
+        String path = tDirTextField.getText();
+        ModManager modmanager = new ModManager();
+        if (path.isBlank() || !Files.isDirectory(Paths.get(path))) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            try {
+                modmanager.applyChanges(path);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }//GEN-LAST:event_mApplyChangesActionPerformed
+
     public static void main(String args[]) {
         // if you want to change your theme, import a different one at the top and change FlatArcDarkOrangeIJTheme to something else
         // note the border colors are set to match the theme so be careful when changing themes
@@ -435,6 +458,7 @@ public class BASModManager extends javax.swing.JFrame {
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JMenuItem mApplyChanges;
     private javax.swing.JMenuItem mSaveMenu;
     public static javax.swing.JTextField tDirTextField;
     public static javax.swing.JTable tModsList;
