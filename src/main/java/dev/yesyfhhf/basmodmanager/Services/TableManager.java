@@ -45,6 +45,7 @@ public class TableManager {
 
             }
         }
+        System.out.println("Adding Successful!");
     }
    
 }
