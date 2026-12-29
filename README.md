@@ -10,7 +10,6 @@ If you wish you compile from the source code or modify it or read it, you can. I
 
 ## LINKS
 https://www.nexusmods.com/bladeandsorcery/mods/15549
-https://mod.io/g/blade-and-sorcery/m/blade-and-sorcery-mod-manager
 
 
 ## FEATURES
