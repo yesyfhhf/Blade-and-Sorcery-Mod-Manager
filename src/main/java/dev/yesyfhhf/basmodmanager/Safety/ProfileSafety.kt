@@ -5,17 +5,43 @@ import java.io.File
 import kotlin.io.walk
 
 class ProfileSafety {
-    public fun verifyCreateProfile(source: File, copy: File): Boolean {
-        val profileManager = ProfileManager()
 
-        val sourceSize: Long = source.walk().filter { it.isFile }.sumOf { it.length() }
-        val copySize: Long = copy.walk().filter { it.isFile }.sumOf { it.length() }
+    // makes sure that the dirs are valid, all thats needed for this check
+    public fun verifyCreateProfile(modsDir: File, profileDir: File): Boolean {
 
-        if (sourceSize == copySize) {
-            return true
+        if (!modsDir.isDirectory || !profileDir.isDirectory) {
+            return false
         }
         else {
+            if (!modsDir.exists() || !profileDir.exists()) {
+                return false
+            }
+            else {
+                return true
+            }
+        }
+    }
+
+    // makes sure the copying succeeded and that it didn't fail midway through, should be enough for this check
+    public fun verifyLoadCurrentProfile(modsDir: File, profileDir: File): Boolean {
+        val modsDirSize: Long = modsDir.walk().filter { it.isFile }.sumOf { it.length() }
+        val profileDirSize: Long = profileDir.walk().filter { it.isFile }.sumOf { it.length() }
+
+        if (!modsDir.isDirectory || !profileDir.isDirectory) {
             return false
+        }
+        else {
+            if (!modsDir.exists() || !profileDir.exists()) {
+                return false
+            }
+            else {
+                if (modsDirSize != profileDirSize) {
+                    return false
+                }
+                else {
+                    return true
+                }
+            }
         }
     }
 }

@@ -14,33 +14,42 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 
-import dev.yesyfhhf.basmodmanager.Objects.Profile;
+import dev.yesyfhhf.basmodmanager.Data.ProfileLoader;
 import dev.yesyfhhf.basmodmanager.Services.*;
 
+import java.io.PrintStream;
 import java.lang.System.Logger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class BASModManager extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(BASModManager.class.getName());
-    
+
     public static String sHome = System.getProperty("user.home");
-        
+
     public static File fManagerDir = new File(sHome, "BASModManager");
     public static File fDirectoryFile = new File(fManagerDir, "BASModDir.txt");
-    
+    public static File fProfileDataFile = new File(fManagerDir, "CurrentProfile.txt");
+    public static File fProfilePathFile = new File(fManagerDir, "CurrentProfilePath.txt");
+
+    public static File fProfileNamesListFile = new File(fManagerDir, "ProfileNames.csv");
+    public static final File fProfileDirsListFile = new File(fManagerDir, "ProfilePaths.csv");
+
+
     public static String profileName = "default";
 
     private final File defaultprofileDir = new File(new ProfileManager().getProfileRoot(), "profile_default");
 
+    private File localModsPath;
 
     public BASModManager() {
         initComponents();
-        
+
         new DirManager().loadDir();
-        Profile defaultProfile = new Profile("default", defaultprofileDir);
+        localModsPath = new File(tDirTextField.getText());
+        new ProfileLoader().loadCurrentProfile(localModsPath);
     }
 
     @SuppressWarnings("unchecked")
@@ -52,7 +61,7 @@ public class BASModManager extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         tModsList = new javax.swing.JTable();
         bApplyButton = new javax.swing.JButton();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cProfileComboBox = new javax.swing.JComboBox<>();
         tProfileNameField = new javax.swing.JTextField();
         bCreateProfile = new javax.swing.JButton();
         jMenuBar1 = new javax.swing.JMenuBar();
@@ -102,6 +111,7 @@ public class BASModManager extends javax.swing.JFrame {
         tProfileNameField.setText("Profile Name");
 
         bCreateProfile.setText("Create Profile");
+        bCreateProfile.addActionListener(this::bCreateProfileActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -117,7 +127,7 @@ public class BASModManager extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(bCreateProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cProfileComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(bApplyButton, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 873, Short.MAX_VALUE))
@@ -135,7 +145,7 @@ public class BASModManager extends javax.swing.JFrame {
                     .addComponent(bCreateProfile, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(tProfileNameField)
-                        .addComponent(jComboBox1)
+                        .addComponent(cProfileComboBox)
                         .addComponent(bApplyButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addContainerGap())
         );
@@ -193,8 +203,35 @@ public class BASModManager extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void bCreateProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        File path = new File(tDirTextField.getText());
+        ProfileManager profilemanager = new ProfileManager();
+        if (path.toString().isBlank() || !path.exists()) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            if (!profilemanager.createProfile(path)) {
+                System.err.println("ERROR IN CREATING PROFILE");
+            } else {
+                cProfileComboBox.addItem(profileName);
+                IO.println("PROFILE CREATED SUCCESSFULLY");
+            }
+        }
+    }
+
     private void mCreateProfileActionPerformed(java.awt.event.ActionEvent evt) {
-        // TODO add code
+        File path = new File(tDirTextField.getText());
+        ProfileManager profilemanager = new ProfileManager();
+        if (path.toString().isBlank() || !path.exists()) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            if (!profilemanager.createProfile(path)) {
+                System.err.println("ERROR IN CREATING PROFILE");
+            } else {
+                cProfileComboBox.addItem(profileName);
+            }
+        }
     }
 
     private void mLoadBackupActionPerformed(java.awt.event.ActionEvent evt) {
@@ -233,7 +270,7 @@ public class BASModManager extends javax.swing.JFrame {
             System.out.println("FAILED TO CREATE DIRECTORY; PLEASE CHECK YOUR FILESYSTEM");
             return;
         }
-        
+
         try(FileWriter writer = new FileWriter(fDirectoryFile)) {
             writer.write(tDirTextField.getText());
         } catch (IOException ex) {
@@ -296,7 +333,7 @@ public class BASModManager extends javax.swing.JFrame {
         // if you want to change your theme, import a different one at the top and change FlatArcDarkOrangeIJTheme to something else
         // note the border colors are set to match the theme so be careful when changing themes
         FlatArcDarkOrangeIJTheme.setup();
-        
+
         java.awt.EventQueue.invokeLater(() -> new BASModManager().setVisible(true));
     }
 
@@ -304,8 +341,8 @@ public class BASModManager extends javax.swing.JFrame {
     private javax.swing.JButton bApplyButton;
     private javax.swing.JButton bCreateProfile;
     private javax.swing.JMenu backupMenu;
+    private javax.swing.JComboBox<String> cProfileComboBox;
     private javax.swing.JMenu fileMenu;
-    private javax.swing.JComboBox<Profile> jComboBox1;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;

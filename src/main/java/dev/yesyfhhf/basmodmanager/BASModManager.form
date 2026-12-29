@@ -127,7 +127,7 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="bCreateProfile" min="-2" pref="120" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jComboBox1" min="-2" pref="141" max="-2" attributes="0"/>
+                          <Component id="cProfileComboBox" min="-2" pref="141" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="bApplyButton" min="-2" pref="107" max="-2" attributes="0"/>
                       </Group>
@@ -149,7 +149,7 @@
                       <Component id="bCreateProfile" alignment="1" max="32767" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="tProfileNameField" alignment="3" max="32767" attributes="0"/>
-                          <Component id="jComboBox1" alignment="3" max="32767" attributes="0"/>
+                          <Component id="cProfileComboBox" alignment="3" max="32767" attributes="0"/>
                           <Component id="bApplyButton" max="32767" attributes="0"/>
                       </Group>
                   </Group>
@@ -217,14 +217,14 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bApplyButtonActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JComboBox" name="jComboBox1">
+        <Component class="javax.swing.JComboBox" name="cProfileComboBox">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
               <StringArray count="0"/>
             </Property>
           </Properties>
           <AuxValues>
-            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;Profile&gt;"/>
+            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
           </AuxValues>
         </Component>
         <Component class="javax.swing.JTextField" name="tProfileNameField">
@@ -239,6 +239,9 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Create Profile"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bCreateProfileActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>
