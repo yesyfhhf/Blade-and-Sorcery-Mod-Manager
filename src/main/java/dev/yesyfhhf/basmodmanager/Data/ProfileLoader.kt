@@ -13,6 +13,9 @@ class ProfileLoader {
         if (!modsDir.isDirectory) {
             return false
         } else {
+            if (!fProfileDataFile.exists()) {
+                ProfileWriter().writeCurrentProfile()
+            }
             profileName = fProfileDataFile.readText()
             val profileManager = ProfileManager()
 

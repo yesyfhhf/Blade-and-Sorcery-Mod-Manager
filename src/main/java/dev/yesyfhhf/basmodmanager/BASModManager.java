@@ -5,6 +5,7 @@
 
 // -------------------------
 // Main Page Class
+// I know my naming scheme is inconsistent, if you don't like it you can change it (:
 // -------------------------
 
 package dev.yesyfhhf.basmodmanager;
@@ -14,13 +15,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 
-import dev.yesyfhhf.basmodmanager.Data.ProfileLoader;
 import dev.yesyfhhf.basmodmanager.Services.*;
 
-import java.io.PrintStream;
-import java.lang.System.Logger;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class BASModManager extends javax.swing.JFrame {
@@ -37,19 +34,29 @@ public class BASModManager extends javax.swing.JFrame {
     public static File fProfileNamesListFile = new File(fManagerDir, "ProfileNames.csv");
     public static final File fProfileDirsListFile = new File(fManagerDir, "ProfilePaths.csv");
 
-
     public static String profileName = "default";
 
-    private final File defaultprofileDir = new File(new ProfileManager().getProfileRoot(), "profile_default");
-
+    // variables for this class and this class only
     private File localModsPath;
+    private ComboBoxManager comboManager = new ComboBoxManager();
 
     public BASModManager() {
         initComponents();
 
+        if (fProfileDataFile.exists()) {
+            try {
+                profileName = Files.readString(fProfileDataFile.toPath()).trim();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
         new DirManager().loadDir();
         localModsPath = new File(tDirTextField.getText());
-        new ProfileLoader().loadCurrentProfile(localModsPath);
+        try {
+            new ComboBoxManager().loadProfilesInComboBox();
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -64,6 +71,7 @@ public class BASModManager extends javax.swing.JFrame {
         cProfileComboBox = new javax.swing.JComboBox<>();
         tProfileNameField = new javax.swing.JTextField();
         bCreateProfile = new javax.swing.JButton();
+        bLoadProfile = new javax.swing.JButton();
         jMenuBar1 = new javax.swing.JMenuBar();
         fileMenu = new javax.swing.JMenu();
         mSaveMenu = new javax.swing.JMenuItem();
@@ -113,6 +121,9 @@ public class BASModManager extends javax.swing.JFrame {
         bCreateProfile.setText("Create Profile");
         bCreateProfile.addActionListener(this::bCreateProfileActionPerformed);
 
+        bLoadProfile.setText("Load Profile");
+        bLoadProfile.addActionListener(this::bLoadProfileActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -126,6 +137,8 @@ public class BASModManager extends javax.swing.JFrame {
                         .addComponent(tProfileNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(bCreateProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(bLoadProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(cProfileComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -142,9 +155,11 @@ public class BASModManager extends javax.swing.JFrame {
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 471, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(bCreateProfile, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(bCreateProfile, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(tProfileNameField)
+                        .addComponent(bLoadProfile, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(cProfileComboBox)
                         .addComponent(bApplyButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addContainerGap())
@@ -203,6 +218,28 @@ public class BASModManager extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    // when the load profile button is clicked
+    private void bLoadProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        File path = new File(tDirTextField.getText());
+        ProfileManager profilemanager = new ProfileManager();
+        if (path.toString().isBlank() || !path.exists()) {
+            tDirTextField.setText("Please enter a valid path");
+        }
+        else {
+            if (!profilemanager.loadProfile(path)) {
+                System.err.println("ERROR IN CREATING PROFILE");
+            } else {
+                try {
+                    comboManager.loadProfilesInComboBox();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                }
+                IO.println("PROFILE CREATED SUCCESSFULLY");
+            }
+        }
+    }
+
+    // when the create profile button is pressed
     private void bCreateProfileActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
         ProfileManager profilemanager = new ProfileManager();
@@ -213,12 +250,17 @@ public class BASModManager extends javax.swing.JFrame {
             if (!profilemanager.createProfile(path)) {
                 System.err.println("ERROR IN CREATING PROFILE");
             } else {
-                cProfileComboBox.addItem(profileName);
+                try {
+                    comboManager.loadProfilesInComboBox();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                }
                 IO.println("PROFILE CREATED SUCCESSFULLY");
             }
         }
     }
 
+    // when the create profile menu button is clicked
     private void mCreateProfileActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
         ProfileManager profilemanager = new ProfileManager();
@@ -229,11 +271,16 @@ public class BASModManager extends javax.swing.JFrame {
             if (!profilemanager.createProfile(path)) {
                 System.err.println("ERROR IN CREATING PROFILE");
             } else {
-                cProfileComboBox.addItem(profileName);
+                try {
+                    comboManager.loadProfilesInComboBox();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                }
             }
         }
     }
 
+    // when the load backup button is clicked
     private void mLoadBackupActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
         BackupManager backupManager = new BackupManager();
@@ -249,6 +296,7 @@ public class BASModManager extends javax.swing.JFrame {
         }
     }
 
+    // when the delete backup menu button is clicked
     private void mDeleteBackupActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
         BackupManager backupManager = new BackupManager();
@@ -294,6 +342,7 @@ public class BASModManager extends javax.swing.JFrame {
         }
     }
 
+    // when the menu button for apply changes is clicked
     private void mApplyChangesActionPerformed(java.awt.event.ActionEvent evt) {
         String path = tDirTextField.getText();
         ModManager modmanager = new ModManager();
@@ -314,6 +363,7 @@ public class BASModManager extends javax.swing.JFrame {
         // feel free to ignore or delete this method, and it's action handler
     }
 
+    // when the create backup button is pressed
     private void mCreateBackupActionPerformed(java.awt.event.ActionEvent evt) {
         File path = new File(tDirTextField.getText());
         BackupManager backupManager = new BackupManager();
@@ -340,8 +390,9 @@ public class BASModManager extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bApplyButton;
     private javax.swing.JButton bCreateProfile;
+    private javax.swing.JButton bLoadProfile;
     private javax.swing.JMenu backupMenu;
-    private javax.swing.JComboBox<String> cProfileComboBox;
+    public static javax.swing.JComboBox<String> cProfileComboBox;
     private javax.swing.JMenu fileMenu;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;

@@ -127,6 +127,8 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="bCreateProfile" min="-2" pref="120" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
+                          <Component id="bLoadProfile" min="-2" pref="120" max="-2" attributes="0"/>
+                          <EmptySpace max="-2" attributes="0"/>
                           <Component id="cProfileComboBox" min="-2" pref="141" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="bApplyButton" min="-2" pref="107" max="-2" attributes="0"/>
@@ -146,9 +148,12 @@
                   <Component id="jScrollPane1" min="-2" pref="471" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="bCreateProfile" alignment="1" max="32767" attributes="0"/>
-                      <Group type="103" groupAlignment="3" attributes="0">
+                      <Group type="103" alignment="1" groupAlignment="3" attributes="0">
+                          <Component id="bCreateProfile" alignment="3" max="32767" attributes="0"/>
                           <Component id="tProfileNameField" alignment="3" max="32767" attributes="0"/>
+                          <Component id="bLoadProfile" alignment="3" max="32767" attributes="0"/>
+                      </Group>
+                      <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="cProfileComboBox" alignment="3" max="32767" attributes="0"/>
                           <Component id="bApplyButton" max="32767" attributes="0"/>
                       </Group>
@@ -225,6 +230,7 @@
           </Properties>
           <AuxValues>
             <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+            <AuxValue name="JavaCodeGenerator_VariableModifier" type="java.lang.Integer" value="9"/>
           </AuxValues>
         </Component>
         <Component class="javax.swing.JTextField" name="tProfileNameField">
@@ -241,6 +247,14 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bCreateProfileActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="bLoadProfile">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Load Profile"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bLoadProfileActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>
