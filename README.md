@@ -8,6 +8,10 @@ This is NOT a mod, do not put this in your mods folder, absolutely nothing will 
 ## SOURCE CODE
 If you wish you compile from the source code or modify it or read it, you can. It's on the repo you're on right now!
 
+## LINKS
+https://www.nexusmods.com/bladeandsorcery/mods/15549
+https://mod.io/g/blade-and-sorcery/m/blade-and-sorcery-mod-manager
+
 
 ## FEATURES
 - Easy to use GUI
